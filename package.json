@@ -1,0 +1,33 @@
+{
+  "name": "activity-tracker",
+  "version": "1.0.0",
+  "description": "Cross-platform Activity Tracker with offline-first storage, cloud synchronization, analytics, and productivity tracking.",
+  "main": "src/server.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "node --test",
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Tanmoy-236/Activity-Tracker-.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Tanmoy-236/Activity-Tracker-/issues"
+  },
+  "homepage": "https://github.com/Tanmoy-236/Activity-Tracker-#readme",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.11"
+  }
+}
