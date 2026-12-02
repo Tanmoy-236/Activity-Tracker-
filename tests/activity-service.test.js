@@ -7,7 +7,27 @@ const userService = require('../src/services/user-service');
 const activityService = require('../src/services/activity-service');
 
 const user = userService.getCurrentUser();
+function cleanupActivity(activityId) {
+    db.exec('BEGIN IMMEDIATE');
 
+    try {
+        db.prepare(`
+            DELETE FROM sync_queue
+            WHERE entity_type = 'activities'
+            AND entity_id = ?
+        `).run(activityId);
+
+        db.prepare(`
+            DELETE FROM activities
+            WHERE id = ?
+        `).run(activityId);
+
+        db.exec('COMMIT');
+    } catch (error) {
+        db.exec('ROLLBACK');
+        throw error;
+    }
+}
 after(() => {
     db.close();
 });
@@ -32,7 +52,7 @@ test('Should create and retrieve an activity', () => {
 
         console.log('Created activity:', activity.title);
     } finally {
-        db.prepare('DELETE FROM activities WHERE id = ?').run(activity.id);
+         cleanupActivity(activity.id);
     }
 });
 
@@ -73,7 +93,7 @@ test('Should update an activity and increment its version', () => {
 
         console.log('Updated activity:', updated.title);
     } finally {
-        db.prepare('DELETE FROM activities WHERE id = ?').run(activity.id);
+         cleanupActivity(activity.id);
     }
 });
 
@@ -100,6 +120,6 @@ test('Should soft-delete an activity', () => {
 
         console.log('Soft-delete verified successfully');
     } finally {
-        db.prepare('DELETE FROM activities WHERE id = ?').run(activity.id);
+         cleanupActivity(activity.id);
     }
 });
