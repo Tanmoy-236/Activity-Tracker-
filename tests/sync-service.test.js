@@ -6,8 +6,31 @@ const db = require('../src/database/connection');
 const userService = require('../src/services/user-service');
 const syncService = require('../src/services/sync-service');
 
-const user = userService.getCurrentUser();
+const testUserId = randomUUID();
 const createdQueueIds = [];
+
+const timestamp = new Date().toISOString();
+
+db.prepare(`
+    INSERT INTO users (
+        id,
+        email,
+        display_name,
+        timezone,
+        created_at,
+        updated_at
+    )
+    VALUES (?, ?, ?, ?, ?, ?)
+`).run(
+    testUserId,
+    `sync-test-${testUserId}@example.com`,
+    'Sync Test User',
+    'UTC',
+    timestamp,
+    timestamp
+);
+
+const user = userService.getById(testUserId);
 
 after(() => {
     for (const id of createdQueueIds) {
@@ -16,8 +39,12 @@ after(() => {
             WHERE id = ?
         `).run(id);
     }
-
-    db.close();
+	db.prepare(`
+            DELETE FROM users
+            WHERE id = ?
+        `).run(testUserId);
+ 
+   db.close();
 });
 
 test('Should have an initial application user', () => {

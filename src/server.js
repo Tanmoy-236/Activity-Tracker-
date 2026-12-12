@@ -6,6 +6,8 @@ const db = require('./database/connection');
 const userMiddleware = require('./middleware/user-middleware');
 const userRoutes = require('./routes/user-routes');
 const activityRoutes = require('./routes/activity-routes');
+const taskRoutes = require('./routes/task-routes');
+const goalRoutes = require('./routes/goal-routes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -49,6 +51,12 @@ app.use('/api/user', userRoutes);
 
 // Activity API
 app.use('/api/activities', activityRoutes);
+
+// Task API
+app.use('/api/tasks', taskRoutes);
+
+// Goal API
+app.use('/api/goals', goalRoutes);
 
 // Handle unknown API routes
 app.use('/api', (req, res) => {
